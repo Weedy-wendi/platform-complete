@@ -1,0 +1,11 @@
+{
+  "adapter": "openai_compat",
+  "config_version": "1",
+  "url": "https://api.openai.com/v1/chat/completions",
+  "model": "gpt-4o-mini",
+  "auth_ref": "secret://env/OPENAI_API_KEY",
+  "temperature": 0.0,
+  "system_prompt": "Answer the question concisely.",
+  "timeout_seconds": 60,
+  "max_retries": 2
+}

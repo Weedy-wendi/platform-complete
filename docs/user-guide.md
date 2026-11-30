@@ -130,6 +130,52 @@ Invoke-RestMethod -Headers $h "$base/v1/runs/<RUN_ID>/cancel" -Method Post
 
 ---
 
+### 4.1 真实评测（推荐）
+
+REST `/v1/runs` 当前是内存适配器，不会执行真实 Agent。要产生可被 MCP/报告读取的数据库 Run，使用：
+
+```powershell
+cd E:\WORKSPACE\Pingce
+$env:PINGCE_DATABASE_URL = "mysql+pymysql://root:change-me-root@127.0.0.1:13306/pingce?charset=utf8mb4"
+
+python scripts\run_evaluation.py `
+  --tenant-id <TENANT_ID> `
+  --dataset-id <DATASET_ID> `
+  --dataset-version 1 `
+  --adapter echo
+```
+
+输出包含 `run_id`、状态、条数与指标。结果写入 `run` / `run_item` / `score`，随后：
+
+```powershell
+Invoke-RestMethod -Headers $h "$base/v1/reports/<RUN_ID>?format=markdown"
+```
+
+接真实 HTTP Agent：
+
+```powershell
+python scripts\run_evaluation.py `
+  --tenant-id <TENANT_ID> `
+  --dataset-id <DATASET_ID> `
+  --dataset-version 1 `
+  --adapter target `
+  --target-config deploy\targets\http_json.example.json
+```
+
+接 OpenAI 兼容模型：
+
+```powershell
+$env:OPENAI_API_KEY = "..."
+python scripts\run_evaluation.py `
+  --tenant-id <TENANT_ID> `
+  --dataset-id <DATASET_ID> `
+  --dataset-version 1 `
+  --adapter target `
+  --target-config deploy\targets\openai_compat.example.json
+```
+
+规则评分器支持 `exact_match`、`contains`、`token_f1`、`regex`，通过 `--rule` 选择；期望值默认取样本 payload 的 `answer` 字段，可用 `--expected-field` 修改。
+
 ## 5. 门禁 Gate
 
 Web：`/gates` 输入 Suite ID + Run ID，展示逐规则 `expected / actual / passed / evidence_ref`，失败行高亮。

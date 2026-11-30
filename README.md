@@ -31,7 +31,14 @@ python ..\scripts\bootstrap_platform.py `
 # 3. 写入演示项目/数据集
 python ..\scripts\seed_demo.py --tenant-id <TENANT_ID>
 
-# 4. 前端
+# 4. 运行一次真实评测（写入 DB，MCP/报告可读）
+python ..\scripts\run_evaluation.py `
+  --tenant-id <TENANT_ID> `
+  --dataset-id <DATASET_ID> `
+  --dataset-version 1 `
+  --adapter echo
+
+# 5. 前端
 cd ..\frontend
 npm install
 npm run gen:api

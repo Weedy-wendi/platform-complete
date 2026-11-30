@@ -43,6 +43,57 @@ seed 会创建：
 - `Demo Dataset`
 - 版本 1，3 条样本（question / answer）
 
+## 2.1 运行一次真实评测
+
+REST `/v1/runs` 当前是内存适配器；真实评测用脚本写入数据库，MCP/报告可直接读取：
+
+```powershell
+cd E:\WORKSPACE\Pingce
+$env:PINGCE_DATABASE_URL = "mysql+pymysql://root:change-me-root@127.0.0.1:13306/pingce?charset=utf8mb4"
+
+python scripts\run_evaluation.py `
+  --tenant-id <TENANT_ID> `
+  --dataset-id <DATASET_ID> `
+  --dataset-version 1 `
+  --adapter echo
+```
+
+会输出：
+
+```text
+run_id=...
+status=succeeded
+items total=3 succeeded=3 failed=0
+metrics=accuracy=1.0000
+report=http://127.0.0.1:8000/v1/reports/<RUN_ID>?format=markdown
+```
+
+- 在 Web `/reports` 输入 `run_id` 查看报告/导出/分享
+- MCP 用 `get_run {"run_id":"..."}` 读取同一份结果
+
+接真实 HTTP Agent：
+
+```powershell
+python scripts\run_evaluation.py `
+  --tenant-id <TENANT_ID> `
+  --dataset-id <DATASET_ID> `
+  --dataset-version 1 `
+  --adapter target `
+  --target-config deploy\targets\http_json.example.json
+```
+
+接 OpenAI 兼容模型：
+
+```powershell
+$env:OPENAI_API_KEY = "..."
+python scripts\run_evaluation.py `
+  --tenant-id <TENANT_ID> `
+  --dataset-id <DATASET_ID> `
+  --dataset-version 1 `
+  --adapter target `
+  --target-config deploy\targets\openai_compat.example.json
+```
+
 ## 3. Web 页面
 
 | 页面 | 用途 |
