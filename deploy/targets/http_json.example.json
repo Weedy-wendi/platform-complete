@@ -1,0 +1,21 @@
+{
+  "adapter": "http_json",
+  "config_version": "1",
+  "url": "http://127.0.0.1:9000/invoke",
+  "method": "POST",
+  "headers": {
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "sample_key": "{{ sample_key }}",
+    "input": "{{ input }}",
+    "expected": "{{ expected }}"
+  },
+  "response": {
+    "output": "output",
+    "trace_id": "trace_id",
+    "raw_ref": "raw_ref"
+  },
+  "timeout_seconds": 30,
+  "max_retries": 2
+}
