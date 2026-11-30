@@ -12,7 +12,7 @@ services:
       - --default-time-zone=+00:00
       - --transaction-isolation=READ-COMMITTED
     ports:
-      - "3306:3306"
+      - "${MYSQL_PORT:-13306}:3306"
     volumes:
       - ${MYSQL_DATA_DIR:-../.local/mysql-compose}:/var/lib/mysql
     healthcheck:
@@ -25,7 +25,7 @@ services:
     image: redis:7-alpine@sha256:8da19c7399dca900c6822a1cf30f9d2285585e2c4b457ff4095b0f4500054d3f
     command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT:-16379}:6379"
     volumes:
       - ${REDIS_DATA_DIR:-../.local/redis-compose}:/data
     healthcheck:
@@ -67,7 +67,7 @@ services:
       PINGCE_MCP_CONTRACTS_PATH: /app/contracts/tools.yaml
       PINGCE_MCP_DNS_REBINDING_PROTECTION: "false"
     ports:
-      - "8765:8765"
+      - "${MCP_PORT:-8765}:8765"
     depends_on:
       init:
         condition: service_completed_successfully
@@ -93,7 +93,7 @@ services:
       PINGCE_REPORT_SHARE_SECRET: ${REPORT_SHARE_SECRET:-change-me-share}
       PINGCE_REDIS_URL: redis://redis:6379/0
     ports:
-      - "8000:8000"
+      - "${API_PORT:-8000}:8000"
     depends_on:
       init:
         condition: service_completed_successfully

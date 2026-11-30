@@ -2,6 +2,12 @@
 
 Two supported paths:
 
+> **Port conflicts**: the compose defaults are MySQL `13306`, Redis `16379`,
+> API `8000`, MCP `8765`. If any are occupied, copy `deploy/.env.example` to
+> `deploy/.env` and change the `*_PORT` values, then recreate the containers.
+> On this machine `waimai-mysql`/`waimai-redis` already use 3306/6379.
+
+
 - **A. Compose infra + API/MCP** (recommended): MySQL, Redis, migrations,
   read-only accounts, REST API and MCP server in containers; frontend locally.
 - **B. Fully local backend**: run each process with `uvicorn`/`pingce` on the
@@ -32,7 +38,7 @@ cd backend
 python -m pip install -r requirements-dev.lock
 python -m pip install --no-deps -e .
 $env:PINGCE_ENV = "dev"
-$env:PINGCE_DATABASE_URL = "mysql+pymysql://root:change-me-root@127.0.0.1:3306/pingce?charset=utf8mb4"
+$env:PINGCE_DATABASE_URL = "mysql+pymysql://root:change-me-root@127.0.0.1:13306/pingce?charset=utf8mb4"
 python ..\scripts\bootstrap_platform.py `
   --dsn $env:PINGCE_DATABASE_URL `
   --tenant-name Demo --tenant-slug demo `
@@ -57,8 +63,8 @@ Open http://localhost:5173 and log in with that API key.
 | REST API | http://localhost:8000 |
 | OpenAPI | http://localhost:8000/docs |
 | MCP | http://localhost:8765/mcp |
-| MySQL | 127.0.0.1:3306 |
-| Redis | 127.0.0.1:6379 |
+| MySQL | 127.0.0.1:13306 |
+| Redis | 127.0.0.1:16379 |
 
 ## B. Fully local backend
 
@@ -73,7 +79,7 @@ python -m pip install --no-deps -e .
 
 # 3. Environment
 $env:PINGCE_ENV = "dev"
-$env:PINGCE_DATABASE_URL = "mysql+pymysql://root:change-me-root@127.0.0.1:3306/pingce?charset=utf8mb4"
+$env:PINGCE_DATABASE_URL = "mysql+pymysql://root:change-me-root@127.0.0.1:13306/pingce?charset=utf8mb4"
 $env:PINGCE_MCP_DB_DSN = $env:PINGCE_DATABASE_URL
 $env:PINGCE_MCP_AUDIT_DSN = $env:PINGCE_DATABASE_URL
 $env:PINGCE_MCP_API_KEY_PEPPER = "change-me-pepper"
